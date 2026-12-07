@@ -55,6 +55,18 @@
                     <h4 class="font-bold text-gray-700 mb-2">Alcance Máximo</h4>
                     <p class="text-lg">x<sub>max</sub> = v<sub>0x</sub> · t<sub>vuelo</sub></p>
                 </div>
+                <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-700 mb-2">Velocidad en el Tiempo</h4>
+                    <p class="mb-1 text-lg">v<sub>x</sub>(t) = v<sub>0x</sub> (constante)</p>
+                    <p class="mb-1 text-lg">v<sub>y</sub>(t) = v<sub>0y</sub> - g · t</p>
+                    <p class="text-lg">v(t) = √(v<sub>x</sub>² + v<sub>y</sub>²)</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-700 mb-2">Aceleración en el Tiempo</h4>
+                    <p class="mb-1 text-lg">a<sub>x</sub> = 0</p>
+                    <p class="mb-1 text-lg">a<sub>y</sub> = -g</p>
+                    <p class="text-sm text-gray-600">La aceleración es constante durante todo el vuelo y apunta hacia abajo.</p>
+                </div>
             </div>
 
             <h3 class="text-xl font-semibold mt-6 mb-4 text-gray-800 border-b pb-2">Nomenclatura (Significado de las variables)</h3>
@@ -71,6 +83,18 @@
                 <li><strong class="text-blue-700">t<sub>vuelo</sub></strong>: <b>Tiempo total de vuelo.</b> El tiempo que el objeto tarda desde el lanzamiento hasta impactar en el suelo.</li>
                 <li><strong class="text-blue-700">y<sub>max</sub></strong>: <b>Altura máxima.</b> El punto más alto que logra alcanzar el proyectil en su trayectoria.</li>
                 <li><strong class="text-blue-700">x<sub>max</sub></strong>: <b>Alcance máximo.</b> Distancia horizontal total recorrida desde el punto de lanzamiento hasta chocar contra el suelo.</li>
+                <li><strong class="text-blue-700">v<sub>x</sub>(t)</strong>: <b>Velocidad horizontal.</b> Velocidad del proyectil en el eje X en el instante <i>t</i>. Es igual a v<sub>0x</sub> en todo momento (m/s).</li>
+                <li><strong class="text-blue-700">v<sub>y</sub>(t)</strong>: <b>Velocidad vertical.</b> Velocidad del proyectil en el eje Y en el instante <i>t</i>. Disminuye de forma lineal por la gravedad; es positiva al subir, cero en la altura máxima y negativa al bajar (m/s).</li>
+                <li><strong class="text-blue-700">v(t)</strong>: <b>Rapidez.</b> Magnitud de la velocidad total, calculada con v<sub>x</sub> y v<sub>y</sub> (m/s).</li>
+                <li><strong class="text-blue-700">a<sub>x</sub></strong>: <b>Aceleración horizontal.</b> Vale cero porque en X no actúa ninguna fuerza (m/s²).</li>
+                <li><strong class="text-blue-700">a<sub>y</sub></strong>: <b>Aceleración vertical.</b> Es constante y vale -g, dirigida hacia abajo (m/s²).</li>
+            </ul>
+
+            <h3 class="text-xl font-semibold mt-8 mb-4 text-gray-800 border-b pb-2">Interpretación de las Gráficas</h3>
+            <ul class="list-disc pl-6 space-y-3 text-gray-700">
+                <li><strong class="text-blue-700">Trayectoria (Y vs X):</strong> muestra la forma parabólica del recorrido del proyectil.</li>
+                <li><strong class="text-blue-700">Velocidad vs Tiempo:</strong> v<sub>x</sub> es una línea horizontal (no cambia). v<sub>y</sub> es una recta con pendiente negativa igual a -g que cruza el cero en la altura máxima (t = v<sub>0y</sub> / g). La rapidez |v| es la menor en ese punto, donde coincide con v<sub>x</sub>.</li>
+                <li><strong class="text-blue-700">Aceleración vs Tiempo:</strong> a<sub>x</sub> = 0 (queda sobre el eje horizontal) y a<sub>y</sub> = -g es una línea horizontal constante: la aceleración no cambia durante todo el vuelo, ni siquiera en la altura máxima.</li>
             </ul>
         </div>
 
@@ -137,6 +161,10 @@
                             <p>T. Vuelo: <span id="hudTime" class="font-mono font-bold text-blue-600">0.00</span> s</p>
                             <p>Distancia (x): <span id="hudX" class="font-mono font-bold text-blue-600">0.00</span> m</p>
                             <p>Altura (y): <span id="hudY" class="font-mono font-bold text-blue-600">0.00</span> m</p>
+                            <p>Vel. X: <span id="hudVx" class="font-mono font-bold text-blue-600">0.00</span> m/s</p>
+                            <p>Vel. Y: <span id="hudVy" class="font-mono font-bold text-blue-600">0.00</span> m/s</p>
+                            <p>Acel. X: <span id="hudAx" class="font-mono font-bold text-blue-600">0.00</span> m/s²</p>
+                            <p>Acel. Y: <span id="hudAy" class="font-mono font-bold text-blue-600">-9.81</span> m/s²</p>
                         </div>
                     </div>
                     
@@ -146,6 +174,16 @@
                 </div>
             </div>
             
+            <!-- Gráficas de Velocidad y Aceleración -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-white p-4 border rounded shadow-inner" style="height: 300px;">
+                    <canvas id="velChartCanvas"></canvas>
+                </div>
+                <div class="bg-white p-4 border rounded shadow-inner" style="height: 300px;">
+                    <canvas id="accChartCanvas"></canvas>
+                </div>
+            </div>
+
             <!-- Tabla de datos -->
             <div class="mt-6 h-64 overflow-y-auto border rounded shadow-inner bg-white">
                 <table class="w-full text-sm text-left">
@@ -156,6 +194,9 @@
                             <th class="p-2 border">Posición Y (m)</th>
                             <th class="p-2 border">Velocidad X (m/s)</th>
                             <th class="p-2 border">Velocidad Y (m/s)</th>
+                            <th class="p-2 border">Rapidez (m/s)</th>
+                            <th class="p-2 border">Aceleración X (m/s²)</th>
+                            <th class="p-2 border">Aceleración Y (m/s²)</th>
                         </tr>
                     </thead>
                     <tbody id="dataTableBody"></tbody>
@@ -215,8 +256,9 @@
         let currentEmoji = "⚽";
 
         // Gráfica (Chart.js)
-        let simChart;
+        let simChart, velChart, accChart;
         initChart();
+        initKinematicCharts();
 
         // ------------------ ACTUALIZACIÓN DE CONTROLES ------------------
         function syncControl(idFrom, idTo) {
@@ -232,6 +274,11 @@
             document.getElementById('numVel').value = document.getElementById('inpVel').value;
             document.getElementById('numAng').value = document.getElementById('inpAng').value;
             document.getElementById('numAlt').value = document.getElementById('inpAlt').value;
+
+            // Mientras no corre la simulación, el HUD muestra la aceleración vertical actual (-g)
+            if (!isRunning) {
+                document.getElementById('hudAy').innerText = (-parseFloat(document.getElementById('inpGrav').value)).toFixed(2);
+            }
         }
 
         // ------------------ SELECCIÓN DE PROYECTIL ------------------
@@ -398,6 +445,7 @@
             simChart.data.labels = [];
             simChart.data.datasets[0].data = [];
             simChart.update();
+            clearKinematicCharts();
 
             isRunning = true;
             isPaused = false;
@@ -433,6 +481,10 @@
             document.getElementById('hudTime').innerText = "0.00";
             document.getElementById('hudX').innerText = "0.00";
             document.getElementById('hudY').innerText = "0.00";
+            document.getElementById('hudVx').innerText = "0.00";
+            document.getElementById('hudVy').innerText = "0.00";
+            document.getElementById('hudAx').innerText = "0.00";
+            document.getElementById('hudAy').innerText = (-parseFloat(document.getElementById('inpGrav').value)).toFixed(2);
         }
 
         function animate() {
@@ -444,6 +496,12 @@
             let vy = v0y - (g * t);
             
             if (y < 0) {
+                // Ajuste exacto al instante de impacto con el suelo
+                const tImpacto = (v0y + Math.sqrt(v0y * v0y + 2 * g * h0)) / g;
+                const tPrev = dataPoints.length ? dataPoints[dataPoints.length - 1].t : -1;
+                if (tImpacto > tPrev) t = tImpacto;
+                x = v0x * t;
+                vy = v0y - (g * t);
                 y = 0;
                 isRunning = false;
                 document.getElementById('btnPause').disabled = true;
@@ -478,7 +536,7 @@
             let cy = rawCY + offsetY;
 
             // Guardar datos
-            let dp = { t: t, x: x, y: y, vx: v0x, vy: vy };
+            let dp = { t: t, x: x, y: y, vx: v0x, vy: vy, v: Math.sqrt(v0x * v0x + vy * vy), ax: 0, ay: -g };
             dataPoints.push(dp);
             
             // Dibujar todo
@@ -489,9 +547,13 @@
             document.getElementById('hudTime').innerText = t.toFixed(2);
             document.getElementById('hudX').innerText = x.toFixed(2);
             document.getElementById('hudY').innerText = y.toFixed(2);
+            document.getElementById('hudVx').innerText = dp.vx.toFixed(2);
+            document.getElementById('hudVy').innerText = dp.vy.toFixed(2);
+            document.getElementById('hudAx').innerText = dp.ax.toFixed(2);
+            document.getElementById('hudAy').innerText = dp.ay.toFixed(2);
 
             // Actualizar Tabla y Gráfica
-            if (dataPoints.length % 5 === 0 || !isRunning) {
+            if ((dataPoints.length - 1) % 5 === 0 || !isRunning) {
                 addTableRow(dp);
                 updateChart(dp);
             }
@@ -514,6 +576,9 @@
                 <td class="p-2 border">${dp.y.toFixed(2)}</td>
                 <td class="p-2 border">${dp.vx.toFixed(2)}</td>
                 <td class="p-2 border">${dp.vy.toFixed(2)}</td>
+                <td class="p-2 border">${dp.v.toFixed(2)}</td>
+                <td class="p-2 border">${dp.ax.toFixed(2)}</td>
+                <td class="p-2 border">${dp.ay.toFixed(2)}</td>
             `;
             document.getElementById('dataTableBody').prepend(tr);
         }
@@ -548,6 +613,84 @@
             simChart.data.labels.push(dp.x.toFixed(2));
             simChart.data.datasets[0].data.push(dp.y.toFixed(2));
             simChart.update();
+
+            // Velocidad vs Tiempo
+            velChart.data.datasets[0].data.push({ x: dp.t, y: dp.vx });
+            velChart.data.datasets[1].data.push({ x: dp.t, y: dp.vy });
+            velChart.data.datasets[2].data.push({ x: dp.t, y: dp.v });
+            velChart.update();
+
+            // Aceleración vs Tiempo
+            accChart.data.datasets[0].data.push({ x: dp.t, y: dp.ax });
+            accChart.data.datasets[1].data.push({ x: dp.t, y: dp.ay });
+            accChart.update();
+        }
+
+        function initKinematicCharts() {
+            const baseOptions = (title, yTitle) => ({
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { title: { display: true, text: title } },
+                scales: {
+                    x: { type: 'linear', min: 0, title: { display: true, text: 'Tiempo (s)' } },
+                    y: { title: { display: true, text: yTitle } }
+                }
+            });
+
+            const serie = (label, color, dash) => ({
+                label: label,
+                borderColor: color,
+                backgroundColor: color,
+                data: [],
+                fill: false,
+                pointRadius: 0,
+                borderWidth: 2,
+                borderDash: dash || []
+            });
+
+            velChart = new Chart(document.getElementById('velChartCanvas').getContext('2d'), {
+                type: 'line',
+                data: {
+                    datasets: [
+                        serie('Velocidad X (vx)', '#f97316'),
+                        serie('Velocidad Y (vy)', '#2563eb'),
+                        serie('Rapidez |v|', '#7c3aed', [6, 4])
+                    ]
+                },
+                options: baseOptions('Velocidad vs Tiempo', 'Velocidad (m/s)')
+            });
+
+            accChart = new Chart(document.getElementById('accChartCanvas').getContext('2d'), {
+                type: 'line',
+                data: {
+                    datasets: [
+                        serie('Aceleración X (ax)', '#f97316'),
+                        serie('Aceleración Y (ay)', '#2563eb')
+                    ]
+                },
+                options: baseOptions('Aceleración vs Tiempo', 'Aceleración (m/s²)')
+            });
+        }
+
+        function clearKinematicCharts() {
+            // Se fijan los rangos con los valores esperados para que la gráfica no "salte" al dibujarse
+            const vyImpacto = Math.sqrt(v0y * v0y + 2 * g * h0);
+            const tImpacto = (v0y + vyImpacto) / g;
+            const vMax = Math.sqrt(v0x * v0x + vyImpacto * vyImpacto);
+
+            [velChart, accChart].forEach(ch => {
+                ch.data.datasets.forEach(ds => { ds.data = []; });
+                ch.options.scales.x.max = tImpacto > 0 ? tImpacto : 1;
+            });
+
+            velChart.options.scales.y.suggestedMin = -vyImpacto * 1.1;
+            velChart.options.scales.y.suggestedMax = vMax * 1.1;
+            accChart.options.scales.y.suggestedMin = -g * 1.3;
+            accChart.options.scales.y.suggestedMax = g * 0.3;
+
+            velChart.update();
+            accChart.update();
         }
 
         function exportCSV() {
@@ -555,9 +698,9 @@
                 alert("No hay datos para exportar. Ejecuta una simulación primero.");
                 return;
             }
-            let csvContent = "data:text/csv;charset=utf-8,Tiempo(s),PosicionX(m),PosicionY(m),VelocidadX(m/s),VelocidadY(m/s)\n";
+            let csvContent = "data:text/csv;charset=utf-8,Tiempo(s),PosicionX(m),PosicionY(m),VelocidadX(m/s),VelocidadY(m/s),Rapidez(m/s),AceleracionX(m/s2),AceleracionY(m/s2)\n";
             dataPoints.forEach(dp => {
-                csvContent += `${dp.t.toFixed(2)},${dp.x.toFixed(2)},${dp.y.toFixed(2)},${dp.vx.toFixed(2)},${dp.vy.toFixed(2)}\n`;
+                csvContent += `${dp.t.toFixed(2)},${dp.x.toFixed(2)},${dp.y.toFixed(2)},${dp.vx.toFixed(2)},${dp.vy.toFixed(2)},${dp.v.toFixed(2)},${dp.ax.toFixed(2)},${dp.ay.toFixed(2)}\n`;
             });
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
