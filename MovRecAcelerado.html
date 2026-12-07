@@ -93,6 +93,15 @@
                             <li><strong>Soltar todo:</strong> Se aplica <em>fricción</em> con el suelo y el aire, causando que te detengas gradualmente.</li>
                         </ul>
                     </div>
+
+                    <div class="bg-emerald-50 p-5 rounded-2xl border border-emerald-100 shadow-sm">
+                        <h3 class="font-bold text-emerald-800 mb-2 flex items-center gap-2">📈 ¿Cómo leer las gráficas?</h3>
+                        <ul class="text-sm text-emerald-900 space-y-2 list-disc pl-5">
+                            <li><strong>x(t):</strong> con aceleración constante forma una curva (parábola). Si a = 0 es una recta.</li>
+                            <li><strong>v(t):</strong> es una recta inclinada y su pendiente es la aceleración. Si a = 0 la recta es horizontal.</li>
+                            <li><strong>a(t):</strong> es una línea horizontal (constante) en el modo manual. En el Modo Juego cambia según aceleres, frenes o sueltes las flechas.</li>
+                        </ul>
+                    </div>
                 </div>
                 
                 <div class="grid grid-cols-2 gap-4">
@@ -285,6 +294,7 @@
                                 <th class="px-4 py-3 font-semibold">t (s)</th>
                                 <th class="px-4 py-3 font-semibold">x (m)</th>
                                 <th class="px-4 py-3 font-semibold">v (m/s)</th>
+                                <th class="px-4 py-3 font-semibold">a (m/s²)</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700 font-mono text-sm bg-white"></tbody>
@@ -298,6 +308,27 @@
                 </h2>
                 <div class="flex-1 relative w-full">
                     <canvas id="graphCanvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3B: GRÁFICAS v(t) Y a(t) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="white-card p-6 h-[400px] flex flex-col">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-xl">📉</span> Gráfica v(t)
+                </h2>
+                <div class="flex-1 relative w-full">
+                    <canvas id="velCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="white-card p-6 h-[400px] flex flex-col">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-xl">📊</span> Gráfica a(t)
+                </h2>
+                <div class="flex-1 relative w-full">
+                    <canvas id="accCanvas"></canvas>
                 </div>
             </div>
         </section>
@@ -782,7 +813,7 @@
             syncPhysicsToUI();
 
             if (t_current >= nextDataTime && t_current > 0) {
-                recordData(nextDataTime, x_current, v_current);
+                recordData(nextDataTime, x_current, v_current, a_current);
                 nextDataTime += 0.5;
             }
 
@@ -835,19 +866,25 @@
             document.querySelector('#dataTable tbody').innerHTML = "";
             myChart.data.labels = []; myChart.data.datasets[0].data = [];
             myChart.update();
+            velChart.data.labels = []; velChart.data.datasets[0].data = [];
+            accChart.data.labels = []; accChart.data.datasets[0].data = [];
+            ajustarEjesVelAcel();
+            velChart.update();
+            accChart.update();
             
             syncPhysicsToUI(); drawFrame();
         }
 
-        function recordData(t, x, v) {
+        function recordData(t, x, v, a) {
             const tFix = Number(t.toFixed(2));
-            dataHistory.push({t: tFix, x: Number(x.toFixed(2)), v: Number(v.toFixed(2))});
+            dataHistory.push({t: tFix, x: Number(x.toFixed(2)), v: Number(v.toFixed(2)), a: Number(a.toFixed(2))});
             
             const tbody = document.querySelector('#dataTable tbody');
             const tr = document.createElement('tr');
             tr.innerHTML = `<td class="font-bold text-slate-800">${tFix}</td>
                             <td class="${x < 0 ? 'text-red-500' : 'text-emerald-600'}">${x.toFixed(2)}</td>
-                            <td class="${v < 0 ? 'text-red-500' : 'text-sky-600'}">${Math.abs(v).toFixed(2)} ${v < 0 ? '(Atrás)' : ''}</td>`;
+                            <td class="${v < 0 ? 'text-red-500' : 'text-sky-600'}">${Math.abs(v).toFixed(2)} ${v < 0 ? '(Atrás)' : ''}</td>
+                            <td class="${a < 0 ? 'text-red-500' : 'text-rose-600'}">${a.toFixed(2)}</td>`;
             tbody.appendChild(tr);
             
             if(infiniteTime && tbody.children.length > 50) tbody.removeChild(tbody.firstChild);
@@ -859,6 +896,18 @@
                 myChart.data.labels.shift(); myChart.data.datasets[0].data.shift();
             }
             myChart.update();
+
+            velChart.data.labels.push(tFix);
+            velChart.data.datasets[0].data.push(Number(v.toFixed(2)));
+            accChart.data.labels.push(tFix);
+            accChart.data.datasets[0].data.push(Number(a.toFixed(2)));
+            if (infiniteTime && velChart.data.labels.length > 50) {
+                velChart.data.labels.shift(); velChart.data.datasets[0].data.shift();
+                accChart.data.labels.shift(); accChart.data.datasets[0].data.shift();
+            }
+            ajustarEjesVelAcel();
+            velChart.update();
+            accChart.update();
         }
 
         const ctxChart = document.getElementById('graphCanvas').getContext('2d');
@@ -868,10 +917,46 @@
             options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 }, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#f1f5f9' }, title: { display: true, text: 'Tiempo (s)' } }, y: { min: 0, grid: { color: '#f1f5f9' }, title: { display: true, text: 'Posición (m) >= 0' } } } }
         });
 
+        // Gráficas v(t) y a(t) (mismo estilo que x(t))
+        function opcionesVelAcel(textoY) {
+            return {
+                responsive: true, maintainAspectRatio: false, animation: { duration: 0 },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#f1f5f9' }, title: { display: true, text: 'Tiempo (s)' } },
+                    y: { min: -1, max: 1, grid: { color: '#f1f5f9' }, title: { display: true, text: textoY } }
+                }
+            };
+        }
+
+        const velChart = new Chart(document.getElementById('velCanvas').getContext('2d'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'Velocidad v(t)', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.15)', borderWidth: 3, fill: true, tension: 0, pointRadius: 2 }] },
+            options: opcionesVelAcel('Velocidad (m/s)')
+        });
+
+        const accChart = new Chart(document.getElementById('accCanvas').getContext('2d'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'Aceleración a(t)', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.15)', borderWidth: 3, fill: true, tension: 0, pointRadius: 2 }] },
+            options: opcionesVelAcel('Aceleración (m/s²)')
+        });
+
+        // Mantiene visible el eje 0 para distinguir valores positivos y negativos (reversa / freno)
+        function ajustarEjesVelAcel() {
+            [velChart, accChart].forEach(ch => {
+                const datos = ch.data.datasets[0].data;
+                const dMin = Math.min(0, ...datos);
+                const dMax = Math.max(0, ...datos);
+                const margen = Math.max(1, Math.max(Math.abs(dMin), Math.abs(dMax)) * 0.2);
+                ch.options.scales.y.min = dMin - margen;
+                ch.options.scales.y.max = dMax + margen;
+            });
+        }
+
         function exportCSV() {
             if(dataHistory.length === 0) return alert("Ejecuta la simulación primero.");
-            let csv = "data:text/csv;charset=utf-8,Tiempo(s),Posicion(m),Velocidad(m/s)\n";
-            dataHistory.forEach(r => csv += `${r.t},${r.x},${r.v}\n`);
+            let csv = "data:text/csv;charset=utf-8,Tiempo(s),Posicion(m),Velocidad(m/s),Aceleracion(m/s2)\n";
+            dataHistory.forEach(r => csv += `${r.t},${r.x},${r.v},${r.a}\n`);
             let link = document.createElement("a"); link.href = encodeURI(csv); link.download = "MRUA_Live_Data.csv";
             document.body.appendChild(link); link.click(); document.body.removeChild(link);
         }
